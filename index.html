@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#121417" />
+  <title>Casino Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--tg-theme-bg-color, #121417);
+      color: var(--tg-theme-text-color, #fff);
+    }
+
+    body {
+      box-sizing: border-box;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: var(--tg-theme-secondary-bg-color, #1e2229);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    input,
+    select {
+      box-sizing: border-box;
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      color: inherit;
+      font: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--tg-theme-button-color, #2ea6ff);
+      color: var(--tg-theme-button-text-color, #fff);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" aria-labelledby="app-title">
+      <h1 id="app-title">🎰 Casino App</h1>
+
+      <label for="game">Выбери игру</label>
+      <select id="game">
+        <option value="slots">🎰 Слоты</option>
+        <option value="dice_even">🎲 Кубик — чёт (x2)</option>
+        <option value="dice_odd">🎲 Кубик — нечёт (x2)</option>
+        <option value="crash">🚀 Краш (авто-вывод x1.50)</option>
+      </select>
+
+      <label for="bet">Ставка (монет)</label>
+      <input id="bet" type="number" min="1" step="1" value="500" inputmode="numeric" />
+
+      <button id="playBtn" type="button">Сделать ставку и отправить в бота</button>
+    </section>
+
+    <p class="hint">
+      Выбери игру и размер ставки. Приложение отправит данные в Telegram-бота для обработки.
+    </p>
+  </main>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      const game = document.getElementById("game").value;
+      const bet = Number(document.getElementById("bet").value);
+
+      if (!Number.isSafeInteger(bet) || bet <= 0) {
+        if (tg) {
+          tg.showAlert("Введи целую ставку больше нуля");
+        } else {
+          window.alert("Открой приложение через Telegram и введи целую ставку больше нуля.");
+        }
+        return;
+      }
+
+      if (!tg) {
+        window.alert("Открой это приложение через Telegram, чтобы отправить ставку боту.");
+        return;
+      }
+
+      tg.sendData(JSON.stringify({ game, bet }));
+    });
+  </script>
+</body>
+</html>
